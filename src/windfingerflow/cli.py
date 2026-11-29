@@ -8,6 +8,7 @@ import sys
 from windfingerflow.buildinfo import stamp_musicxml
 from windfingerflow.instrument import SAX_OFFSET
 from windfingerflow.models import Finger, Level
+from windfingerflow.notices import conversion_notices
 from windfingerflow.pipeline import run
 from windfingerflow.profile import Profile
 
@@ -53,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     if args.output:
         stamp_musicxml(args.output, result.watermark)
+    for w in conversion_notices(args.lang, result.clef_from, result.octave_shift):
+        print(f"note: {w}", file=sys.stderr)
     for w in result.warnings:
         print(f"warning: {w}", file=sys.stderr)
     for e, f in zip(result.events, result.chosen, strict=True):

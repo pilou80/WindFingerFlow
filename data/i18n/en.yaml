@@ -11,6 +11,13 @@ web:
   sax_written: Keep the part as written
   source_code: Source code on GitHub
   sax_transpose: transpose
+  clef_bass: "bass clef"
+  clef_c: "C clef (alto or tenor)"
+  clef_other: "another clef"
+  notice_title: "For the {dest} saxophone:"
+  notice_clef: "the original part ({origin}) is in {clef}, it will be written in treble clef"
+  notice_octave_up: "moved up by {n} octave(s)"
+  notice_octave_down: "moved down by {n} octave(s)"
   sax_soprano: Soprano
   sax_alto: Alto
   sax_tenor: Tenor

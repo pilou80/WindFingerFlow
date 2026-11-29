@@ -30,6 +30,7 @@ from windfingerflow.keyschart import PAGE_H as KEYS_H
 from windfingerflow.keyschart import PAGE_W as KEYS_W
 from windfingerflow.keyschart import keys_svg_pages
 from windfingerflow.models import Finger, Level
+from windfingerflow.notices import conversion_notices
 from windfingerflow.pipeline import run
 from windfingerflow.profile import Profile
 from windfingerflow.render import render_preview_pages, write_pdf
@@ -201,7 +202,10 @@ def process(
         previews=previews,
         notes=len(result.events),
         annotations=result.annotations,
-        warnings=result.warnings,
+        warnings=[
+            *conversion_notices(lang, result.clef_from, result.octave_shift),
+            *result.warnings,
+        ],
         midi=suffix in {".mid", ".midi"},
     )
 

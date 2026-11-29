@@ -5,9 +5,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from music21 import clef as m21clef
 from music21 import converter, instrument, note, stream
 
-from windfingerflow.instrument import SAX_OFFSET, in_written_range, midi_to_name
+from windfingerflow.instrument import (
+    ALTISSIMO_RANGE,
+    SAX_OFFSET,
+    WRITTEN_RANGE,
+    in_written_range,
+    midi_to_name,
+)
 
 
 @dataclass
@@ -29,8 +36,39 @@ def load_score(path: str | Path) -> stream.Score:
     return score
 
 
+def part_clef(part: stream.Stream) -> str:
+    """Kind of the first clef of a part: ``treble``, ``bass``, ``c`` (alto, tenor... clefs) or ``other``."""
+    for c in part.recurse().getElementsByClass(m21clef.Clef):
+        if isinstance(c, m21clef.FClef):
+            return "bass"
+        if isinstance(c, m21clef.CClef):
+            return "c"
+        if isinstance(c, m21clef.TrebleClef):
+            return "treble"
+        return "other"
+    return "treble"
+
+
+def best_octave_shift(midis: list[int], altissimo: bool = False) -> int:
+    """Whole octaves (+ up, - down) that bring the most notes into the written saxophone range.
+
+    Returns 0 unless a shift strictly reduces the number of notes outside the range.
+    """
+    low = WRITTEN_RANGE[0]
+    high = ALTISSIMO_RANGE[1] if altissimo else WRITTEN_RANGE[1]
+
+    def outside(shift: int) -> int:
+        return sum(1 for m in midis if not low <= m + 12 * shift <= high)
+
+    best = min(range(-6, 7), key=lambda k: (outside(k), abs(k)))
+    return best if outside(best) < outside(0) else 0
+
+
 def extract_line(
-    score: stream.Score, part_index: int = 0, target_sax: str | None = None
+    score: stream.Score,
+    part_index: int = 0,
+    target_sax: str | None = None,
+    octave_shift: int = 0,
 ) -> list[NoteEvent]:
     """Notes of one part, as written pitch.
 
@@ -50,7 +88,11 @@ def extract_line(
     for el in part.flatten().notes:
         top = max(el.pitches, key=lambda p: p.midi) if el.isChord else el.pitch
         sounding = top.midi + to_sounding
-        written = sounding + SAX_OFFSET[target_sax] if target_sax else sounding - transposition
+        written = (
+            sounding + SAX_OFFSET[target_sax] + 12 * octave_shift
+            if target_sax
+            else sounding - transposition
+        )
         events.append(
             NoteEvent(
                 el,
@@ -73,7 +115,11 @@ SAX_CLASSES = {
 
 
 def retarget_part(
-    score: stream.Score, part_index: int, target_sax: str, name: str | None = None
+    score: stream.Score,
+    part_index: int,
+    target_sax: str,
+    name: str | None = None,
+    octave_shift: int = 0,
 ) -> None:
     """Rewrite the displayed notes as written for ``target_sax`` and name the instrument accordingly.
 
@@ -95,9 +141,24 @@ def retarget_part(
         new.partName = name
     part.insert(0, new)
     part.toWrittenPitch(inPlace=True)
+    if octave_shift:
+        part.transpose(12 * octave_shift, inPlace=True)
+    _use_treble_clef(part)
     if name and hasattr(part, "partName"):
         part.partName = name
         part.partAbbreviation = None
+
+
+def _use_treble_clef(part: stream.Stream) -> None:
+    """Saxophone parts are written in treble clef: replace every other clef of the part."""
+    clefs = list(part.recurse().getElementsByClass(m21clef.Clef))
+    if clefs and all(isinstance(c, m21clef.TrebleClef) and not c.octaveChange for c in clefs):
+        return
+    for c in clefs:
+        if c.activeSite is not None:
+            c.activeSite.remove(c)
+    first = part.recurse().getElementsByClass(stream.Measure).first()
+    (first if first is not None else part).insert(0, m21clef.TrebleClef())
 
 
 def is_sax_part(part: stream.Stream) -> bool:

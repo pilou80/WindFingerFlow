@@ -58,8 +58,9 @@
   <label><input type="checkbox" name="appendix" value="true"> {{ t.appendix }}</label>
   <button type="submit">{{ t.go }}</button><span id="busy" class="htmx-indicator">{{ t.working }}</span>
 </form>
+<p id="sax-notice" class="tag" aria-live="polite"></p>
 <div id="result" aria-live="polite" hidden></div>
-<script id="sax-i18n" type="application/json">{{ {"written": t.sax_written, "transpose": t.sax_transpose, "names": {"soprano": t.sax_soprano, "alto": t.sax_alto, "tenor": t.sax_tenor, "baritone": t.sax_baritone}}|tojson }}</script>
+<script id="sax-i18n" type="application/json">{{ {"written": t.sax_written, "transpose": t.sax_transpose, "names": {"soprano": t.sax_soprano, "alto": t.sax_alto, "tenor": t.sax_tenor, "baritone": t.sax_baritone}, "clefs": {"bass": t.clef_bass, "c": t.clef_c, "other": t.clef_other}, "notice_clef": t.notice_clef, "notice_up": t.notice_octave_up, "notice_down": t.notice_octave_down, "notice_title": t.notice_title}|tojson }}</script>
 <script>
 // The saxophone list depends on the chosen part: a sax part can be kept as written (its own sax) or
 // transposed for another sax; its own sax is not offered as a transposition.
@@ -77,8 +78,28 @@
       if (kind !== own) add(kind, text.names[kind] + (own ? " (" + text.transpose + ")" : ""));
     });
     if (Array.prototype.some.call(sax.options, function (o) { return o.value === current; })) sax.value = current;
+    notice();
   }
-  document.addEventListener("change", function (e) { if (e.target && e.target.id === "part") update(); });
+  // What happens to the part for the chosen destination: clef changed to treble, moved by whole octaves.
+  function notice() {
+    var part = document.getElementById("part"), sax = document.getElementById("sax"), box = document.getElementById("sax-notice");
+    if (!box) return;
+    box.textContent = "";
+    var opt = part && part.selectedOptions && part.selectedOptions[0];
+    if (!opt || !sax || !sax.value) return;
+    var clef = opt.dataset.clef || "treble", shifts = {};
+    try { shifts = JSON.parse(opt.dataset.shifts || "{}"); } catch (e) {}
+    var shift = shifts[sax.value] || 0, parts = [];
+    function fill(s, values) { return s.replace(/\{(\w+)\}/g, function (m, k) { return values[k]; }); }
+    if (clef !== "treble" && text.clefs[clef]) parts.push(fill(text.notice_clef, {clef: text.clefs[clef], origin: opt.dataset.name || ""}));
+    if (shift) parts.push(fill(shift > 0 ? text.notice_up : text.notice_down, {n: Math.abs(shift)}));
+    if (parts.length) box.textContent = fill(text.notice_title, {dest: text.names[sax.value]}) + " " + parts.join(" ; ") + ".";
+  }
+  document.addEventListener("change", function (e) {
+    if (!e.target) return;
+    if (e.target.id === "part") update();
+    else if (e.target.id === "sax") notice();
+  });
   document.body.addEventListener("htmx:afterSwap", update);
 })();
 </script>

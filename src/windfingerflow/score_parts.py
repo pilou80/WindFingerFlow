@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from music21 import instrument, stream
+
+from windfingerflow.instrument import SAX_OFFSET
+from windfingerflow.score import best_octave_shift, extract_line, part_clef
 
 
 @dataclass
@@ -15,6 +18,10 @@ class PartInfo:
     notes: int
     is_sax: bool
     sax: str = ""  # soprano / alto / tenor / baritone when the part is written for one of them
+    clef: str = "treble"  # first clef: treble / bass / c / other
+    shifts: dict[str, int] = field(
+        default_factory=dict
+    )  # octaves to shift for each destination sax
 
 
 SAX_KINDS = {
@@ -38,6 +45,11 @@ def list_parts(score: stream.Score) -> list[PartInfo]:
     for i, part in enumerate(parts):
         inst = part.getInstrument(returnDefault=True)
         name = part.partName or inst.instrumentName or f"Part {i}"
+        notes = len(part.flatten().notes)
+        shifts = {}
+        if notes:
+            for sax in SAX_OFFSET:
+                shifts[sax] = best_octave_shift([e.midi for e in extract_line(score, i, sax)])
         out.append(
             PartInfo(
                 i,
@@ -46,6 +58,8 @@ def list_parts(score: stream.Score) -> list[PartInfo]:
                 len(part.flatten().notes),
                 isinstance(inst, instrument.Saxophone),
                 sax_kind(inst),
+                part_clef(part),
+                shifts,
             )
         )
     return out

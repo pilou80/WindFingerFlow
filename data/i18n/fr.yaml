@@ -11,6 +11,13 @@ web:
   sax_written: Garder la partie telle qu'écrite
   source_code: Code source sur GitHub
   sax_transpose: transposer
+  clef_bass: "clé de Fa"
+  clef_c: "clé d'Ut (alto ou ténor)"
+  clef_other: "une autre clé"
+  notice_title: "Pour le saxophone {dest} :"
+  notice_clef: "la partie d'origine ({origin}) est en {clef}, elle sera écrite en clé de Sol"
+  notice_octave_up: "décalée de {n} octave(s) vers le haut"
+  notice_octave_down: "décalée de {n} octave(s) vers le bas"
   sax_soprano: Soprano
   sax_alto: Alto
   sax_tenor: Ténor
