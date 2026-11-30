@@ -7,8 +7,8 @@ fingerings**, then returns an **annotated PDF** and an annotated MusicXML.
 
 Starts with the saxophone; the instrument is a data definition so other woodwinds can follow.
 
-> **AI-assisted project.** This code was written with an AI assistant under the direction of a
-> saxophonist. See [How this was made](#how-this-was-made) before relying on it.
+> **AI-assisted project.** This code was written with an AI assistant under the direction of an
+> amateur saxophonist who is also a software developer. See [How this was made](#how-this-was-made) before relying on it.
 
 > Status: pre-development. See [docs/design-notes.md](docs/design-notes.md).
 
@@ -30,8 +30,8 @@ Starts with the saxophone; the instrument is a data definition so other woodwind
 WindFingerFlow was built almost entirely with an AI coding assistant: [Claude Code](https://claude.com/claude-code)
 (Anthropic). The AI wrote the Python code,
 the tests, the web pages, the Docker setup, the documentation and the first versions of the
-fingering data. The author is an amateur alto/tenor saxophonist; they set the goals, made the design
-decisions, reviewed the results, and played the fingerings on a real instrument.
+fingering data. The author is an amateur alto/tenor saxophonist and also a software developer; they set the goals,
+made the design decisions, reviewed the code and the results, and played the fingerings on a real instrument.
 
 **How the work went.** Short conversations, one feature at a time: the author asked for a
 behaviour (alternate fingerings, colour legend, transposition, translations...), the assistant
