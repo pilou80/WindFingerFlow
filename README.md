@@ -7,6 +7,9 @@ fingerings**, then returns an **annotated PDF** and an annotated MusicXML.
 
 Starts with the saxophone; the instrument is a data definition so other woodwinds can follow.
 
+> **AI-assisted project.** This code was written with an AI assistant under the direction of a
+> saxophonist. See [How this was made](#how-this-was-made) before relying on it.
+
 > Status: pre-development. See [docs/design-notes.md](docs/design-notes.md).
 
 ## Technologies
@@ -21,6 +24,44 @@ Starts with the saxophone; the instrument is a data definition so other woodwind
 | Data | YAML files validated with [pydantic](https://docs.pydantic.dev/) v2 (strict models), one git submodule per instrument family; player results kept apart in `trials/`; UI texts in one file per language |
 | Web | [FastAPI](https://fastapi.tiangolo.com/) + Jinja2 + [HTMX](https://htmx.org/), SVG previews in sandboxed iframes, EN/FR interface with a language selector |
 | Deployment | Docker (compose), behind a Caddy reverse proxy |
+
+## How this was made
+
+WindFingerFlow was built almost entirely with an AI coding assistant: [Claude Code](https://claude.com/claude-code)
+(Anthropic). The AI wrote the Python code,
+the tests, the web pages, the Docker setup, the documentation and the first versions of the
+fingering data. The author is an amateur alto/tenor saxophonist; they set the goals, made the design
+decisions, reviewed the results, and played the fingerings on a real instrument.
+
+**How the work went.** Short conversations, one feature at a time: the author asked for a
+behaviour (alternate fingerings, colour legend, transposition, translations...), the assistant
+proposed and implemented it, ran the checks, deployed it to a private server, and the author tried it
+on real scores and reported what was wrong. Many fixes in the history come from such real-score
+feedback. Every change is a small commit; the assistant does not push to GitHub without being asked.
+
+**What is checked automatically.** The test suite (pytest) and the linter (ruff) run on every
+commit and in GitHub Actions. They cover the data models (strict pydantic validation), the choice of
+fingerings, transposition, clef and octave conversion, the web pages, the translations and the
+download names. They prove that the program behaves as designed. They cannot prove that a fingering
+sounds right.
+
+**What is checked by a player.** Only the fingerings the author has tried are marked as validated,
+with the level (beginner, advanced, expert, experimental) and the intonation measured on their tenor
+saxophone (A = 440 Hz). Those results live in `trials/`, apart from the fingering definitions. Fingerings
+that nobody has tried yet are labelled **to test** and shown in orange; altissimo fingerings are
+opt-in.
+
+**What to keep in mind.**
+
+- The first fingering data came from the AI's general knowledge of saxophone charts, not from a
+  checked source. Treat anything not validated as a suggestion, and report errors.
+- Only one player and one instrument (a tenor) have been measured so far. Intonation varies between
+  instruments, mouthpieces and players.
+- The code is AGPL-3.0 and the data CC BY-SA 4.0. Contributions, including AI-assisted ones, are welcome;
+  see [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+
+If you try the fingerings on your own instrument, results are the most useful contribution: see
+`trials/` in the data repository.
 
 ## Licenses
 
